@@ -1,16 +1,34 @@
 # Plague Scheme examples
 
-These games embed the Plague Scheme evaluator in an SDL3 host. Each game builds directly against a sibling checkout of the evaluator, so local runtime changes are available on the next build.
+SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibling checkout of the evaluator so you can try runtime changes in a game on the next build. Sauerbraten provides a reference for how another engine uses its own scripting language, CubeScript.
+
+| Game | Screenshot | What the scripts do |
+| --- | --- | --- |
+| [SDL Breakout](sdl-breakout/README.md) | <img src="screenshots/sdl-breakout.jpg" width="160" alt="Ball and paddle beneath rows of colored bricks"> | Scheme callbacks update the ball, paddle and bricks and draw each frame. A headless test plays through wins and losses. |
+| [Cavern](cavern/README.md) | <img src="screenshots/cavern.jpg" width="160" alt="An astronaut flying through a cavern"> | Scheme runs the astronaut’s simulation and rendering callbacks alongside Box2D physics and SDL audio. Headless tests replay flight and boss encounters. |
+| [Arthur](Arthur/README.md) | <img src="screenshots/arthur.jpg" width="160" alt="First-person view of a dungeon enemy in Arthur"> | A persistent Scheme VM controls enemy decisions, spawn groups and progression through five dungeon levels. |
+| [Sauerbraten](https://github.com/embeddedc/sauerbraten/tree/22ddcbc873048208f05852484b5d6be2957dcbd3) | <img src="screenshots/sauerbraten.jpg" width="160" alt="First-person view of the Complex map in Sauerbraten"> | The upstream SDL2 game uses CubeScript for configuration, key bindings and map scripts. |
+
+## Get the games
+
+Clone both repositories from the same directory. The submodule checkout brings in Sauerbraten’s engine and game data.
 
 ```sh
 git clone https://github.com/mandala-dev/plague-scheme.git
-git clone https://github.com/mandala-dev/plague-scheme-examples.git
+git clone --recurse-submodules https://github.com/mandala-dev/plague-scheme-examples.git
 cd plague-scheme-examples
 ```
 
-| Game | What it exercises |
-| --- | --- |
-| [SDL Breakout](sdl-breakout/README.md) | A small host retains Scheme callbacks for gameplay and drawing. A headless test plays through wins and losses. |
-| [Cavern](cavern/README.md) | A room-based adventure runs Scheme simulation and rendering callbacks alongside Box2D physics and SDL audio. Headless tests replay flight and boss encounters. |
+If you already have the examples checkout, run `git submodule update --init sauerbraten` after pulling.
 
-Follow each game's build and play instructions from this directory. Both require the SDL 3.4 development package. Cavern's guide also lists its asset preparation tools and upstream licenses. For a different evaluator location, pass `-DPLAGUE_SCHEME_SOURCE_DIR=/path/to/plague-scheme` when configuring either game.
+## Build and play
+
+Follow the linked game guides for SDL Breakout, Cavern and Arthur. Breakout and Cavern require SDL 3.4 development files. Arthur uses C++17 and fetches raylib during CMake configuration. For a different evaluator checkout, pass `-DPLAGUE_SCHEME_SOURCE_DIR=/path/to/plague-scheme` when configuring any of the three games.
+
+On Linux, build Sauerbraten with a C++ compiler, Make and development files for SDL2, SDL2_image, SDL2_mixer, OpenGL, X11 and zlib. From the examples checkout, run the following to open the Complex map.
+
+```sh
+make -C sauerbraten/src install CXX='c++ -std=gnu++14'
+cd sauerbraten
+./sauerbraten_unix -lcomplex
+```

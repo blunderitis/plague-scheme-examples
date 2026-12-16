@@ -1,0 +1,4 @@
+[submodule "sauerbraten"]
+	path = sauerbraten
+	url = https://github.com/embeddedc/sauerbraten.git
+	ignore = untracked
