@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(SignalStudio LANGUAGES C CXX)
+include(../cmake/BitGuiApp.cmake)
+add_bitgui_app(bitgui_signal signal.scm)
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME signal_controls COMMAND bitgui_signal --test)
+endif()

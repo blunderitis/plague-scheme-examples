@@ -42,13 +42,31 @@ static scm_val open_window(void *context, size_t argc, const scm_val *args) {
     return SCM_VOID;
 }
 
+static scm_val pointer_event(const char *name, float x, float y) {
+    return scm_cons(scm_intern(name, strlen(name)),
+                    scm_cons(scm_make_flonum(x), scm_cons(scm_make_flonum(y), SCM_NIL)));
+}
+
 static scm_val wait_event(void *context, size_t argc, const scm_val *args) {
-    (void)argc;
-    (void)args;
     plague_sdl3 *host = context;
     if (!host->window) pscm_fail("sdl-wait-event: open a window first");
+    Uint64 deadline = 0;
+    if (argc) {
+        if (!scm_is_fixnum(args[0]) || scm_to_fixnum(args[0]) < 0 || scm_to_fixnum(args[0]) > INT_MAX)
+            pscm_fail("sdl-wait-event: expected a timeout in milliseconds");
+        deadline = SDL_GetTicks() + (Uint64)scm_to_fixnum(args[0]);
+    }
     SDL_Event event;
-    while (SDL_WaitEvent(&event)) {
+    for (;;) {
+        if (argc) {
+            Uint64 now = SDL_GetTicks();
+            int remaining = now < deadline ? (int)(deadline - now) : 0;
+            SDL_ClearError();
+            if (!SDL_WaitEventTimeout(&event, remaining)) {
+                if (*SDL_GetError()) pscm_fail(SDL_GetError());
+                return scm_intern("timeout", 7);
+            }
+        } else if (!SDL_WaitEvent(&event)) pscm_fail(SDL_GetError());
         switch (event.type) {
         case SDL_EVENT_QUIT:
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
@@ -58,12 +76,17 @@ static scm_val wait_event(void *context, size_t argc, const scm_val *args) {
         case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
             return scm_intern("redraw", 6);
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
-            if (event.button.button == SDL_BUTTON_LEFT) {
-                scm_val x = scm_make_flonum(event.button.x);
-                scm_val y = scm_make_flonum(event.button.y);
-                return scm_cons(scm_intern("pointer-down", 12), scm_cons(x, scm_cons(y, SCM_NIL)));
-            }
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            if (event.button.button == SDL_BUTTON_LEFT)
+                return pointer_event(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? "pointer-down" : "pointer-up",
+                                     event.button.x, event.button.y);
             break;
+        case SDL_EVENT_MOUSE_MOTION:
+            if (event.motion.state & SDL_BUTTON_LMASK)
+                return pointer_event("pointer-drag", event.motion.x, event.motion.y);
+            break;
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            return scm_intern("focus-lost", 10);
         case SDL_EVENT_TEXT_INPUT:
             return scm_cons(scm_intern("text", 4), scm_make_string(event.text.text, strlen(event.text.text)));
         case SDL_EVENT_KEY_DOWN: {
@@ -71,9 +94,8 @@ static scm_val wait_event(void *context, size_t argc, const scm_val *args) {
             return scm_make_string(key, strlen(key));
         }
         }
+        if (argc && SDL_GetTicks() >= deadline) return scm_intern("timeout", 7);
     }
-    pscm_fail(SDL_GetError());
-    return SCM_VOID;
 }
 
 static scm_val text_input(void *context, size_t argc, const scm_val *args) {
@@ -97,7 +119,7 @@ static scm_val swap_window(void *context, size_t argc, const scm_val *args) {
 
 int plague_sdl3_register(pscm_vm *vm, plague_sdl3 *host, pscm_error *error) {
     return pscm_register(vm, "sdl-open-gl!", 3, 3, open_window, host, error) &&
-           pscm_register(vm, "sdl-wait-event", 0, 0, wait_event, host, error) &&
+           pscm_register(vm, "sdl-wait-event", 0, 1, wait_event, host, error) &&
            pscm_register(vm, "sdl-text-input!", 1, 1, text_input, host, error) &&
            pscm_register(vm, "sdl-swap!", 0, 0, swap_window, host, error);
 }

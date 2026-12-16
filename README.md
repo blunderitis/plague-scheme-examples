@@ -14,7 +14,7 @@ SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibli
 | Application | Screenshot | What Scheme controls |
 | --- | --- | --- |
 | [Colossal Cave — The Well House](bitgui-adventure/README.md) | <img src="screenshots/bitgui-adventure.png" width="160" alt="The brick well house beside a stream"> | A compiled text adventure with six vector illustrations, a typed command parser and the opening grate puzzle from Colossal Cave. |
-| [BitGUI Palette](bitgui-palette/README.md) | <img src="screenshots/bitgui-palette.png" width="160" alt="Moss selected in the BitGUI palette picker"> | Compiled Scheme owns the SDL3 event loop, swatch selection and BitGUI layout. |
+| [Signal Studio](bitgui-signal/README.md) | <img src="screenshots/bitgui-signal.png" width="160" alt="Oscilloscope with live and reference traces, signal controls and a timeline"> | Compiled Scheme generates a waveform shared by BitGUI’s scope controls, scrub timeline, searchable parameter tree and command console. |
 
 ## Get the examples
 
