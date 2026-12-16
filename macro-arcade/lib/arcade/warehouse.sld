@@ -1,0 +1,71 @@
+(define-library (arcade warehouse)
+  (export define-tile define-rule rooms dialect level width initial turn terrain
+          toggle-belt! reset-floor! gate-open? won? conveyor east-rule)
+  (import (scheme base))
+  (begin
+    ;; The name of each tile is supplied by the level author.
+    (define-syntax define-tile
+      (syntax-rules () ((_ name glyph material) (define name (cons glyph material)))))
+    (define-tile wall #\# 'wall)
+    (define-tile belt #\> 'belt)
+    (define-tile plate #\* 'plate)
+    (define-tile gate #\G 'gate)
+    (define tiles (list wall belt plate gate))
+    (define-syntax define-rule
+      (syntax-rules (on step)
+        ((_ name (on kind) (step delta))
+         (define (name material) (if (eq? material kind) delta 0)))))
+    (define-rule east-rule (on 'belt) (step 1))
+    (define-syntax rooms
+      (syntax-rules () ((_ (r ...) ...) (list (list r ...) ...))))
+    (define-syntax dialect (syntax-rules () ((_) 'floor)))
+    (define width 10)
+    (define layouts
+      (rooms ("##########" "#...>>*.G#" "#........#" "#...>>*..#" "##########")
+             ("##########" "#...::*.G#" "#..#....##" "#...::*..#" "##########")))
+    (define room-dialects
+      (vector (lambda () (dialect))
+              (let-syntax ((dialect (syntax-rules () ((_) 'belt))))
+                (lambda () (dialect)))))
+    (define room-kind (vector-ref room-dialects 0))
+    (define level (apply string-append (car layouts)))
+    (define (reset-floor! room)
+      (set! room-kind (vector-ref room-dialects room))
+      (set! level (apply string-append (list-ref layouts room))))
+    (define (toggle-belt! pos)
+      (case (string-ref level pos)
+        ((#\.) (string-set! level pos #\>))
+        ((#\> #\:) (string-set! level pos #\.))))
+    ;; player followed by crate locations, in stable identity order
+    (define initial '(11 14 15 33))
+    (define (terrain pos)
+      (let ((entry (assv (string-ref level pos) tiles)))
+        (if entry (cdr entry) (if (char=? (string-ref level pos) #\:) (room-kind) 'floor))))
+    (define (gate-open? boxes) (and (memv 16 boxes) (memv 36 boxes) #t))
+    (define (won? state) (= (car state) 18))
+    (define (passable? p boxes)
+      (and (not (eq? (terrain p) 'wall))
+           (or (not (eq? (terrain p) 'gate)) (gate-open? boxes))))
+    ;; Decide every destination from the same snapshot, including whether
+    ;; a contiguous train of crates can clear the cell in front of it.
+    (define-syntax conveyor
+      (syntax-rules ()
+        ((_ source obstacle rule)
+         (let ((board source) (blocker obstacle) (move rule))
+           (letrec ((next (lambda (p)
+                            (let ((d (move (terrain p))))
+                              (if (= d 0) p
+                                  (let ((q (+ p d)))
+                                    (if (and (passable? q board) (not (= q blocker))
+                                             (or (not (memv q board)) (not (= q (next q)))))
+                                        q p)))))))
+             (map next board))))))
+    (define (turn state direction)
+      (let* ((player (car state)) (boxes (cdr state)) (dest (+ player direction))
+             (box (and (not (= direction 0)) (memv dest boxes)))
+             (beyond (+ dest direction))
+             (allowed (and (passable? dest boxes)
+                           (or (not box) (and (passable? beyond boxes) (not (memv beyond boxes))))))
+             (p (if allowed dest player))
+             (moved (if (and allowed box) (map (lambda (x) (if (= x dest) beyond x)) boxes) boxes)))
+        (cons p (conveyor moved p east-rule))))))

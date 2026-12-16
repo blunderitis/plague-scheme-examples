@@ -13,6 +13,10 @@ SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibli
 
 | Application | Screenshot | What Scheme controls |
 | --- | --- | --- |
+| [Clockwork Warehouse](macro-arcade/README.md#clockwork-warehouse) | <img src="screenshots/macro-warehouse.png" width="160" alt="Crates, conveyors and a turn-by-turn replay"> | Hygienic tile and movement rules advance crates simultaneously. |
+| [Fractal Print Shop](macro-arcade/README.md#fractal-print-shop) | <img src="screenshots/macro-print.png" width="160" alt="An editable motif beside its rotated print"> | Nested ellipses compose motifs into a stepped, recursive print. |
+| [Pocket Animation Studio](macro-arcade/README.md#pocket-animation-studio) | <img src="screenshots/macro-clip.png" width="160" alt="An editable sprite above three keyframe tracks"> | Clip macros drive three independent animation tracks. |
+| [Boss-pattern Choreographer](macro-arcade/README.md#boss-pattern-choreographer) | <img src="screenshots/macro-boss.png" width="160" alt="A green ship dodging a radial projectile pattern"> | Macros generate formation macros for a playable, scrubbable projectile score. |
 | [Colossal Cave — The Well House](bitgui-adventure/README.md) | <img src="screenshots/bitgui-adventure.png" width="160" alt="The brick well house beside a stream"> | A compiled text adventure with six vector illustrations, a typed command parser and the opening grate puzzle from Colossal Cave. |
 | [Signal Studio](bitgui-signal/README.md) | <img src="screenshots/bitgui-signal.png" width="160" alt="Oscilloscope with live and reference traces, signal controls and a timeline"> | Compiled Scheme generates a waveform shared by BitGUI’s scope controls, scrub timeline, searchable parameter tree and command console. |
 

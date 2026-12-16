@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.20)
+project(MacroArcade LANGUAGES C CXX)
+include(../cmake/BitGuiApp.cmake)
+set(models lib/arcade/warehouse.sld lib/arcade/print.sld lib/arcade/clip.sld lib/arcade/boss.sld)
+set(views lib/arcade/views.sld lib/arcade/warehouse-view.scm lib/arcade/print-view.scm
+          lib/arcade/clip-view.scm lib/arcade/boss-view.scm)
+add_bitgui_app(macro_arcade arcade.scm ${models} ${views})
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(arcade_eval "${PLAGUE_SCHEME_SOURCE_DIR}/src/repl/repl.c")
+    target_link_libraries(arcade_eval PRIVATE plague_scheme_embed)
+    foreach(demo IN ITEMS warehouse print clip boss)
+        set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/lib/${demo}-check.scm")
+        set(generated "${CMAKE_CURRENT_BINARY_DIR}/${demo}-check.c")
+        add_custom_command(OUTPUT "${generated}"
+            COMMAND pscm -o "${generated}" "${fixture}"
+            DEPENDS pscm "${fixture}" ${models} VERBATIM)
+        add_executable(check_${demo} "${generated}")
+        target_link_libraries(check_${demo} PRIVATE plague_scheme_embed)
+        add_test(NAME compiled_${demo} COMMAND check_${demo})
+        add_test(NAME evaluated_${demo} COMMAND arcade_eval "${fixture}")
+    endforeach()
+    foreach(fixture IN ITEMS bad-rule shadow-rule bad-block bad-track bad-formation)
+        foreach(driver IN ITEMS pscm arcade_eval)
+            set(diagnostic "no matching syntax-rules clause")
+            if(fixture STREQUAL "bad-formation" AND driver STREQUAL "arcade_eval")
+                # The evaluator rejects the dotted call before matching the generated macro.
+                set(diagnostic "expected a proper form")
+            endif()
+            add_test(NAME ${driver}_rejects_${fixture} COMMAND ${CMAKE_COMMAND}
+                "-Ddriver=$<TARGET_FILE:${driver}>" "-Dsource=${CMAKE_CURRENT_SOURCE_DIR}/lib/${fixture}.scm"
+                "-Ddiagnostic=${diagnostic}" -P "${CMAKE_CURRENT_SOURCE_DIR}/check-rejected.cmake")
+        endforeach()
+    endforeach()
+endif()
