@@ -1,0 +1,11 @@
+(define-library (plague bitgui)
+  (export ui-shape! ui-begin! ui-label! ui-choice! ui-rect! ui-flush!)
+  (import (scheme base) (scheme eval) (scheme repl))
+  (begin
+    (define host (interaction-environment))
+    (define ui-shape! (eval 'ui-shape! host))
+    (define ui-begin! (eval 'ui-begin! host))
+    (define ui-label! (eval 'ui-label! host))
+    (define ui-choice! (eval 'ui-choice! host))
+    (define ui-rect! (eval 'ui-rect! host))
+    (define ui-flush! (eval 'ui-flush! host))))

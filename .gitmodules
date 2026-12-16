@@ -2,3 +2,6 @@
 	path = sauerbraten
 	url = https://github.com/embeddedc/sauerbraten.git
 	ignore = untracked
+[submodule "bitgui"]
+	path = bitgui
+	url = https://github.com/mandala-dev/bitgui.git

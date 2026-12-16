@@ -1,0 +1,51 @@
+(import (scheme base) (plague sdl3) (plague bitgui))
+
+(define swatches '#(("Lake" "#427EAD" 66 126 173)
+                    ("Moss" "#79A669" 121 166 105)
+                    ("Clay" "#CA795F" 202 121 95)))
+
+(define window-height 210)
+(define row-x 20)
+(define row-width 125)
+(define row-height 30)
+(define (row-y i) (- 136 (* 34 i)))
+
+(define (row-at x y)
+  (and (<= row-x x) (< x (+ row-x row-width))
+       (let find ((i 0))
+         (and (< i (vector-length swatches))
+              (if (and (<= (row-y i) y) (< y (+ (row-y i) row-height)))
+                  i
+                  (find (+ i 1)))))))
+
+(define (draw selection)
+  (let ((swatch (vector-ref swatches selection)))
+    (ui-begin!)
+    (ui-label! 20 185 "Palette")
+    (do ((i 0 (+ i 1))) ((= i (vector-length swatches)))
+      (ui-choice! row-x (row-y i) row-width row-height
+                  (car (vector-ref swatches i)) (= i selection)))
+    (apply ui-rect! 162 68 194 98 (cddr swatch))
+    (ui-label! 162 48 (cadr swatch))
+    (ui-label! 20 18 "Click or Up / Down to select    Esc to close")
+    (ui-flush!)
+    (sdl-swap!)))
+
+(sdl-open-gl! "BitGUI Palette" 376 window-height)
+(draw 0)
+(let loop ((selected 0))
+  (let ((event (sdl-wait-event)))
+    (cond
+      ((or (eq? event 'quit) (equal? event "Escape")) #t)
+      ((or (equal? event "Up") (equal? event "Down"))
+       (let ((next (modulo (+ selected (if (equal? event "Up") -1 1))
+                           (vector-length swatches))))
+         (draw next)
+         (loop next)))
+      ((and (pair? event) (eq? (car event) 'pointer-down))
+       (let ((hit (row-at (cadr event) (- window-height 1 (floor (car (cddr event)))))))
+         (if (and hit (not (= hit selected))) (draw hit))
+         (loop (or hit selected))))
+      (else
+        (if (eq? event 'redraw) (draw selected))
+        (loop selected)))))

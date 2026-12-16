@@ -9,9 +9,16 @@ SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibli
 | [Arthur](Arthur/README.md) | <img src="screenshots/arthur.jpg" width="160" alt="First-person view of a dungeon enemy in Arthur"> | A persistent Scheme VM controls enemy decisions, spawn groups and progression through five dungeon levels. |
 | [Sauerbraten](https://github.com/embeddedc/sauerbraten/tree/22ddcbc873048208f05852484b5d6be2957dcbd3) | <img src="screenshots/sauerbraten.jpg" width="160" alt="First-person view of the Complex map in Sauerbraten"> | The upstream SDL2 game uses CubeScript for configuration, key bindings and map scripts. |
 
-## Get the games
+## Compiled applications
 
-Clone both repositories from the same directory. The submodule checkout brings in Sauerbraten’s engine and game data.
+| Application | Screenshot | What Scheme controls |
+| --- | --- | --- |
+| [Colossal Cave — The Well House](bitgui-adventure/README.md) | <img src="screenshots/bitgui-adventure.png" width="160" alt="The brick well house beside a stream"> | A compiled text adventure with six vector illustrations, a typed command parser and the opening grate puzzle from Colossal Cave. |
+| [BitGUI Palette](bitgui-palette/README.md) | <img src="screenshots/bitgui-palette.png" width="160" alt="Moss selected in the BitGUI palette picker"> | Compiled Scheme owns the SDL3 event loop, swatch selection and BitGUI layout. |
+
+## Get the examples
+
+Clone both repositories from the same directory. The submodule checkout brings in Sauerbraten’s engine and game data and the BitGUI widget library.
 
 ```sh
 git clone https://github.com/mandala-dev/plague-scheme.git
@@ -19,7 +26,7 @@ git clone --recurse-submodules https://github.com/mandala-dev/plague-scheme-exam
 cd plague-scheme-examples
 ```
 
-If you already have the examples checkout, run `git submodule update --init sauerbraten` after pulling.
+If you already have the examples checkout, run `git submodule update --init` after pulling.
 
 ## Build and play
 
