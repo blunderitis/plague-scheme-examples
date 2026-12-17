@@ -2,6 +2,8 @@
 
 SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibling checkout of the evaluator so you can try runtime changes in a game on the next build. Sauerbraten provides a reference for how another engine uses its own scripting language, CubeScript.
 
+The main project documents the REPL, the C embedding API and the matrix library used in the demos. [Plague Scheme documentation](https://github.com/mandala-dev/plague-scheme/tree/main/docs)
+
 | Game | Screenshot | What the scripts do |
 | --- | --- | --- |
 | [SDL Breakout](sdl-breakout/README.md) | <img src="screenshots/sdl-breakout.jpg" width="160" alt="Ball and paddle beneath rows of colored bricks"> | Scheme callbacks update the ball, paddle and bricks and draw each frame. A headless test plays through wins and losses. |
