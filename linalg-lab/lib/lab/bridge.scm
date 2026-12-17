@@ -1,0 +1,41 @@
+(define bridge-joints '#((42 . 112) (300 . 112) (558 . 112) (181 . 237) (418 . 237)))
+(define bars '#((0 . 1) (1 . 2) (0 . 3) (3 . 4) (4 . 2) (3 . 1) (1 . 4)))
+;; Left pin fixes both translations, right roller fixes vertical translation.
+;; Each remaining column describes one free (joint . coordinate) pair.
+(define dofs '#((1 . 0) (1 . 1) (2 . 0) (3 . 0) (3 . 1) (4 . 0) (4 . 1)))
+(define (bar-length pts edge)
+  (distance (vector-ref pts (car edge)) (vector-ref pts (cdr edge))))
+(define (bridge-response pts braced?)
+  (let* ((compatibility
+          (make-table 7 7 (lambda (i j)
+            (let* ((edge (vector-ref bars i)) (dof (vector-ref dofs j))
+                   (start (car edge)) (end (cdr edge))
+                   (sign (cond ((= (car dof) start) -1) ((= (car dof) end) 1) (else 0))))
+              (if (or (= sign 0) (and (= i 6) (not braced?))) 0
+                  (/ (* sign (- (axis (vector-ref pts end) (cdr dof))
+                                (axis (vector-ref pts start) (cdr dof))))
+                     (bar-length pts edge)))))))
+         (equilibrium (make-table 7 7 (lambda (i j) (matrix-ref compatibility j i))))
+         ;; 21 deck loads, shared between neighbouring joints. Loads on the
+         ;; supports go straight into the reactions and drop out of the free rows.
+         (loads (make-table 7 21 (lambda (i j)
+                  (if (= i 1) (- (/ (- 10 (abs (- j 10))) 10.0)) 0)))))
+    (guard (e ((and (error-object? e)
+                    (equal? (error-object-message e) "matrix-solve: singular coefficient matrix")) #f))
+      (let* ((forces (matrix-solve equilibrium loads))
+             (extensions (make-table 7 21 (lambda (i j)
+                           (* (matrix-ref forces i j) (/ (bar-length pts (vector-ref bars i)) 65.0))))))
+        (cons forces (matrix-solve compatibility extensions))))))
+(define (bent-joints pts response load)
+  (let ((v (vector-copy pts)))
+    (when response
+      (do ((i 0 (+ i 1))) ((= i 7))
+        (let* ((dof (vector-ref dofs i)) (k (car dof)) (p (vector-ref v k))
+               (delta (matrix-ref (cdr response) i load)))
+          (vector-set! v k (if (= (cdr dof) 0) (cons (+ (car p) delta) (cdr p))
+                               (cons (car p) (+ (cdr p) delta)))))))
+    v))
+(define (cart-position pts load)
+  (let* ((span (if (< load 10) 0 1)) (t (/ (- load (* 10 span)) 10.0))
+         (a (vector-ref pts span)) (b (vector-ref pts (+ span 1))))
+    (cons (lerp (car a) (car b) t) (lerp (cdr a) (cdr b) t))))

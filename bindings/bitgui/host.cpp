@@ -1,4 +1,8 @@
+#include "drawing.hpp"
 #include "sdl3.h"
+#ifdef PSCM_ENABLE_LINALG
+#include "linalg/linalg.h"
+#endif
 #include "embed/compiled.h"
 #include <SDL3/SDL_opengl.h>
 #include <bitgui/hud_control.hpp>
@@ -253,6 +257,12 @@ scm_val picker_input(Host &host, const scm_val *a) {
     return scm_from_fixnum((std::lround(255*v[0]) << 16) | (std::lround(255*v[1]) << 8) | std::lround(255*v[2]));
 }
 
+void line(Host &host, const scm_val *a) {
+    host.canvas->line(integer(a[0], -32768, 32767), integer(a[1], -32768, 32767),
+                      integer(a[2], -32768, 32767), integer(a[3], -32768, 32767),
+                      integer(a[4], 1, 256), rgb(a[5]));
+}
+
 void rect(Host &host, const scm_val *a) {
     auto b = bounds(a);
     bitgui::Color color{integer(a[4], 0, 255)/255.f, integer(a[5], 0, 255)/255.f,
@@ -266,7 +276,7 @@ void shape(Host &host, const scm_val *a) {
     auto ink = rgb(a[1]);
     int ox = integer(a[2], -32768, 32767), oy = integer(a[3], -32768, 32767);
     int scale = integer(a[4], 1, 16);
-    struct Point { int x, y; };
+    using example_drawing::Point;
     std::vector<Point> points;
     scm_val list = a[5];
     auto coordinate = [&]() {
@@ -299,34 +309,20 @@ void shape(Host &host, const scm_val *a) {
         return;
     }
     if (points.size() < 3) throw std::invalid_argument("ui-shape!: a fill needs three points");
-    auto limits = std::minmax_element(points.begin(), points.end(),
-        [](Point p, Point q) { return p.y < q.y; });
-    std::vector<double> crossings;
-    for (int y = limits.first->y; y < limits.second->y; ++y) {
-        crossings.clear();
-        Point p = points.back();
-        for (Point q : points) {
-            if ((p.y > y) != (q.y > y))
-                crossings.push_back(p.x + (y + .5 - p.y)*(q.x-p.x)/(q.y-p.y));
-            p = q;
-        }
-        std::sort(crossings.begin(), crossings.end());
-        for (size_t i = 1; i < crossings.size(); i += 2) {
-            int left = static_cast<int>(std::ceil(crossings[i-1] - .5));
-            int right = static_cast<int>(std::ceil(crossings[i] - .5));
-            if (right > left) span(left, y, right-left);
-        }
-    }
+    example_drawing::fill_polygon(points, span);
+}
+
+void flush_batch(Host &host, const bitgui::CalloutRow *clip) {
+    example_drawing::flush(host.sdl.window, *host.canvas, clip);
+}
+
+void flush_region(Host &host, const scm_val *a) {
+    auto region = bounds(a);
+    flush_batch(host, &region);
 }
 
 void flush(Host &host, const scm_val *) {
-    // Match SDL window coordinates at every pixel density.
-    int w, h, pixelWidth, pixelHeight;
-    if (!SDL_GetWindowSize(host.sdl.window, &w, &h) ||
-        !SDL_GetWindowSizeInPixels(host.sdl.window, &pixelWidth, &pixelHeight))
-        throw std::runtime_error(SDL_GetError());
-    glViewport(0, 0, pixelWidth, pixelHeight);
-    host.canvas->flush(w, h);
+    flush_batch(host, nullptr);
     host.drawing = false;
 }
 
@@ -353,6 +349,9 @@ int install(pscm_vm *vm, void *context, pscm_error *error) {
     auto &host = *static_cast<Host *>(context);
     host.vm = vm;
     if (!plague_sdl3_register(vm, &host.sdl, error)) return 0;
+#ifdef PSCM_ENABLE_LINALG
+    if (!pscm_linalg_register(vm, error)) return 0;
+#endif
     struct Binding { const char *name; size_t arity; pscm_native_fn fn; };
     const Binding bindings[] = {{"ui-begin!", 0, invoke<begin>}, {"ui-label!", 3, invoke<label>},
         {"ui-button!", 5, invoke<button>}, {"ui-toggle!", 6, invoke<toggle>},
@@ -362,7 +361,7 @@ int install(pscm_vm *vm, void *context, pscm_error *error) {
         {"ui-tree-draw!", 3, invoke<tree_draw>}, {"ui-tree-input!", 3, invoke<tree_input>},
         {"ui-console-draw!", 3, invoke<console_draw>}, {"ui-console-input!", 3, invoke<console_input>}, {"ui-picker-open!", 1, invoke<open_picker>},
         {"ui-picker-draw!", 0, invoke<picker_draw>}, {"ui-picker-input!", 3, invoke<picker_input>},
-        {"ui-shape!", 6, invoke<shape>}, {"ui-choice!", 6, invoke<choice>}, {"ui-rect!", 7, invoke<rect>}, {"ui-flush!", 0, invoke<flush>}};
+        {"ui-flush-region!", 4, invoke<flush_region>}, {"ui-line!", 6, invoke<line>}, {"ui-shape!", 6, invoke<shape>}, {"ui-choice!", 6, invoke<choice>}, {"ui-rect!", 7, invoke<rect>}, {"ui-flush!", 0, invoke<flush>}};
     for (const auto &b : bindings)
         if (!pscm_register(vm, b.name, b.arity, b.arity, b.fn, context, error)) return 0;
     return 1;

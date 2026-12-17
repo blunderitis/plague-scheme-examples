@@ -1,5 +1,5 @@
 (define-library (plague bitgui)
-  (export ui-shape! ui-begin! ui-label! ui-choice! ui-rect! ui-flush!
+  (export ui-flush-region! ui-line! ui-shape! ui-begin! ui-label! ui-choice! ui-rect! ui-flush!
           ui-button! ui-toggle! ui-slider! ui-slider-index ui-trace! ui-timeline! ui-timeline-hit ui-tree-open! ui-tree-draw! ui-tree-input! ui-console-draw! ui-console-input! ui-picker-open! ui-picker-draw! ui-picker-event!)
   (import (scheme base) (scheme eval) (scheme repl))
   (begin
@@ -26,6 +26,8 @@
                                (exact (floor (list-ref e 2)))))
             (else #f)))
     (define ui-picker-input! (eval 'ui-picker-input! host))
+    (define ui-flush-region! (eval 'ui-flush-region! host))
+    (define ui-line! (eval 'ui-line! host))
     (define ui-shape! (eval 'ui-shape! host))
     (define ui-begin! (eval 'ui-begin! host))
     (define ui-label! (eval 'ui-label! host))

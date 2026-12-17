@@ -1,0 +1,12 @@
+(import (scheme base) (lab models) (lab checks))
+(define samples '#((0 . 0) (1 . 0) (1 . 1) (0 . 1) (0.5 . 0.5)))
+(define result (project-poster poster-pins samples))
+(do ((i 0 (+ i 1))) ((= i 4))
+  (check (near-point? (vector-ref result i) (vector-ref poster-pins i)) "pin correspondence"))
+;; The centre lies at the intersection of both projected diagonals.
+(define (cross a b c) (- (* (- (car b) (car a)) (- (cdr c) (cdr a)))
+                         (* (- (cdr b) (cdr a)) (- (car c) (car a)))))
+(check (near? 0 (cross (vector-ref result 0) (vector-ref result 2) (vector-ref result 4))) "first diagonal")
+(check (near? 0 (cross (vector-ref result 1) (vector-ref result 3) (vector-ref result 4))) "second diagonal")
+(check (convex-poster? poster-pins) "valid winding")
+(check (not (convex-poster? '#((0 . 0) (100 . 90) (0 . 90) (100 . 0)))) "reject crossed pins")

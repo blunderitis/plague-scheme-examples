@@ -13,12 +13,18 @@ SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibli
 
 | Application | Screenshot | What Scheme controls |
 | --- | --- | --- |
+| [Bridge Lab](linalg-lab/README.md#bridge-lab) | <img src="screenshots/linalg-bridge.png" width="160" alt="A loaded truss with blue tension members and orange compression members"> | Solve a truss for 21 cart positions. Drag its joints and remove a brace. |
+| [Four-Pin Poster](linalg-lab/README.md#four-pin-poster) | <img src="screenshots/linalg-poster.png" width="160" alt="A pixel-art planet print projected onto four corner pins"> | Fit a homography and project a pixel-art print or checkerboard. |
+| [Rubber-Sheet Map](linalg-lab/README.md#rubber-sheet-map) | <img src="screenshots/linalg-island.png" width="160" alt="An island and its coordinate grid bent around four landmarks"> | Fit a thin-plate spline to reshape the coast, roads, river and chart grid. |
+| [Spline Racetrack](linalg-lab/README.md#spline-racetrack) | <img src="screenshots/linalg-track.png" width="160" alt="An orange car on an editable closed circuit"> | Fit a periodic cubic spline through draggable markers and drive the resulting circuit. |
 | [Clockwork Warehouse](macro-arcade/README.md#clockwork-warehouse) | <img src="screenshots/macro-warehouse.png" width="160" alt="Crates, conveyors and a turn-by-turn replay"> | Hygienic tile and movement rules advance crates simultaneously. |
 | [Fractal Print Shop](macro-arcade/README.md#fractal-print-shop) | <img src="screenshots/macro-print.png" width="160" alt="An editable motif beside its rotated print"> | Nested ellipses compose motifs into a stepped, recursive print. |
 | [Pocket Animation Studio](macro-arcade/README.md#pocket-animation-studio) | <img src="screenshots/macro-clip.png" width="160" alt="An editable sprite above three keyframe tracks"> | Clip macros drive three independent animation tracks. |
 | [Boss-pattern Choreographer](macro-arcade/README.md#boss-pattern-choreographer) | <img src="screenshots/macro-boss.png" width="160" alt="A green ship dodging a radial projectile pattern"> | Macros generate formation macros for a playable, scrubbable projectile score. |
 | [Colossal Cave — The Well House](bitgui-adventure/README.md) | <img src="screenshots/bitgui-adventure.png" width="160" alt="The brick well house beside a stream"> | A compiled text adventure with six vector illustrations, a typed command parser and the opening grate puzzle from Colossal Cave. |
 | [Signal Studio](bitgui-signal/README.md) | <img src="screenshots/bitgui-signal.png" width="160" alt="Oscilloscope with live and reference traces, signal controls and a timeline"> | Compiled Scheme generates a waveform shared by BitGUI’s scope controls, scrub timeline, searchable parameter tree and command console. |
+
+The four Linalg Lab demos also have an independent Rust implementation with a repeatable drag-performance comparison. [Rust build and benchmark](linalg-lab-rust/README.md)
 
 ## Get the examples
 

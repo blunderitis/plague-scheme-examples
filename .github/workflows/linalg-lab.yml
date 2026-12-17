@@ -1,0 +1,38 @@
+name: Linalg Lab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  scheme-and-rust:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 20
+    steps:
+      - name: Install build and rendering dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends ca-certificates git build-essential cmake ninja-build rustc python3 libsdl3-dev libgl-dev libegl1 libegl-mesa0 libgl1-mesa-dri libblas-dev liblapacke-dev
+      - uses: actions/checkout@v4
+        with:
+          path: plague-scheme-examples
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mandala-dev/plague-scheme
+          ref: 47428483dbe498568ac25be925a53f82d4d1ccd7
+          path: plague-scheme
+          persist-credentials: false
+      - name: Build both implementations and check their models
+        working-directory: plague-scheme-examples
+        run: |
+          git submodule update --init bitgui
+          cmake -S linalg-lab -B build/scheme -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/scheme --parallel 3
+          ctest --test-dir build/scheme --output-on-failure --no-tests=error
+          cmake -S linalg-lab-rust -B build/rust -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/rust --parallel 3 --target linalg_lab_rust lab_replay
+          ctest --test-dir build/rust --output-on-failure --no-tests=error
+      - name: Compare the rendered scenes during a drag replay
+        working-directory: plague-scheme-examples
+        run: python3 linalg-lab-rust/bench/compare.py build/scheme/linalg_lab build/rust/linalg_lab_rust build/rust/liblab_replay.so --rounds 1
