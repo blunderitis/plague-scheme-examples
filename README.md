@@ -15,6 +15,7 @@ The main project documents the REPL, the C embedding API and the matrix library 
 
 | Application | Screenshot | What Scheme controls |
 | --- | --- | --- |
+| [Bracken Relay](bracken-relay/README.md) | <img src="screenshots/bracken-relay.png" width="160" alt="An operator and two guards on a white-on-black island"> | Destroy a jammer and hunt a marked warden on a white-on-black island. An animated flyover introduces the targets, Q opens the field map, and wolves close in if you linger. Compiled Scheme runs the game logic. |
 | [Bridge Lab](linalg-lab/README.md#bridge-lab) | <img src="screenshots/linalg-bridge.png" width="160" alt="A loaded truss with blue tension members and orange compression members"> | Solve a truss for 21 cart positions. Drag its joints and remove a brace. |
 | [Four-Pin Poster](linalg-lab/README.md#four-pin-poster) | <img src="screenshots/linalg-poster.png" width="160" alt="A pixel-art planet print projected onto four corner pins"> | Fit a homography and project a pixel-art print or checkerboard. |
 | [Rubber-Sheet Map](linalg-lab/README.md#rubber-sheet-map) | <img src="screenshots/linalg-island.png" width="160" alt="An island and its coordinate grid bent around four landmarks"> | Fit a thin-plate spline to reshape the coast, roads, river and chart grid. |
