@@ -4,4 +4,4 @@
 	ignore = untracked
 [submodule "bitgui"]
 	path = bitgui
-	url = https://github.com/mandala-dev/bitgui.git
+	url = https://github.com/blunderitis/bitgui.git

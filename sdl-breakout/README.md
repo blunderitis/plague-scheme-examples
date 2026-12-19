@@ -16,7 +16,7 @@ On Windows, run `build\sdl-breakout\bin\Release\sdl-breakout.exe`. If CMake cann
 
 ## How the game works
 
-[game.scm](game.scm) owns the game state, fixed-step physics, brick and paddle collisions, menus, and draw order. [main.c](main.c) owns the window, keyboard, textures, and audio streams. It registers four native procedures for drawing and sound, evaluates the script once, and retains its `tick` and `draw` procedures across frames using the [public embedding API](https://github.com/mandala-dev/plague-scheme/blob/main/src/embed/eval.h). The game runs silently when no playback device is available. To try script edits, rebuild to copy them and restart the game.
+[game.scm](game.scm) owns the game state, fixed-step physics, brick and paddle collisions, menus, and draw order. [main.c](main.c) owns the window, keyboard, textures, and audio streams. It registers four native procedures for drawing and sound, evaluates the script once, and retains its `tick` and `draw` procedures across frames using the [public embedding API](https://github.com/blunderitis/plague-scheme/blob/main/src/embed/eval.h). The game runs silently when no playback device is available. To try script edits, rebuild to copy them and restart the game.
 
 Run the deterministic gameplay check with:
 

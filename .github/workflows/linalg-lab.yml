@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: mandala-dev/plague-scheme
+          repository: blunderitis/plague-scheme
           ref: 47428483dbe498568ac25be925a53f82d4d1ccd7
           path: plague-scheme
           persist-credentials: false

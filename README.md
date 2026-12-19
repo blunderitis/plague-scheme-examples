@@ -2,7 +2,7 @@
 
 SDL Breakout, Cavern and Arthur embed Plague Scheme. Each builds against a sibling checkout of the evaluator so you can try runtime changes in a game on the next build. Sauerbraten provides a reference for how another engine uses its own scripting language, CubeScript.
 
-The main project documents the REPL, the C embedding API and the matrix library used in the demos. [Plague Scheme documentation](https://github.com/mandala-dev/plague-scheme/tree/main/docs)
+The main project documents the REPL, the C embedding API and the matrix library used in the demos. [Plague Scheme documentation](https://github.com/blunderitis/plague-scheme/tree/main/docs)
 
 | Game | Screenshot | What the scripts do |
 | --- | --- | --- |
@@ -34,8 +34,8 @@ The four Linalg Lab demos also have an independent Rust implementation with a re
 Clone both repositories from the same directory. The submodule checkout brings in Sauerbraten’s engine and game data and the BitGUI widget library.
 
 ```sh
-git clone https://github.com/mandala-dev/plague-scheme.git
-git clone --recurse-submodules https://github.com/mandala-dev/plague-scheme-examples.git
+git clone https://github.com/blunderitis/plague-scheme.git
+git clone --recurse-submodules https://github.com/blunderitis/plague-scheme-examples.git
 cd plague-scheme-examples
 ```
 
